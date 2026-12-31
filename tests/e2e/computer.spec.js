@@ -18,6 +18,17 @@ test('computer replies, in a background thread, and take back undoes both moves'
   expect(await plies(page)).toBe(0);
 });
 
+test('every computer level offered exists, easiest first', async ({ page }) => {
+  await page.goto('/');
+  const offered = await page.locator('#opponent-select option').evaluateAll(os => os.map(o => o.value));
+  expect(offered).toEqual(['human', ...await page.evaluate(() => Object.keys(PharaohAI.LEVELS))]);
+  await page.selectOption('#opponent-select', 'casual');
+  await play(page, 'e2-e4');
+  await waitForReply(page, 2);
+  await page.reload();
+  await expect(page.locator('#opponent-select')).toHaveValue('casual');
+});
+
 test('playing Black: the board flips and Hard opens', async ({ page }) => {
   await page.goto('/');
   await page.selectOption('#opponent-select', 'hard');

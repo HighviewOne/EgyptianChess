@@ -294,6 +294,10 @@ function makeSearcher(deadline, memory = null, contempt = 0) {
 
 const LEVELS = {
   easy:   { maxDepth: 1, timeMs: 300,  quiesce: false, noise: 90 },
+  // Between the two: still one move ahead, but it follows captures through, so it sees
+  // that a guarded piece can be taken back, and it sees a mate in one. It misses quiet threats.
+  // The time is only a limit for slow phones, where running out would mean playing an unsearched move
+  casual: { maxDepth: 1, timeMs: 1600, quiesce: true,  noise: 90 },
   medium: { maxDepth: 2, timeMs: 800,  quiesce: true,  noise: 15 },
   hard:   { maxDepth: 6, timeMs: 1600, quiesce: true,  noise: 0 },
   // Remembers positions it has analysed and orders moves by what refuted before,

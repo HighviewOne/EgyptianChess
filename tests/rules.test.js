@@ -264,6 +264,23 @@ test('computer finds a back-rank mate in one', () => {
   assert.strictEqual(E.squareName(t.from) + E.squareName(t.move.to), 'b8b1');
 });
 
+test('Casual sits between Easy and Medium: it sees recaptures and mate in one', () => {
+  const { easy, casual, medium } = AI.LEVELS;
+  const choice = (g, level) => {
+    const t = AI.bestTurn(g, level.maxDepth, level);
+    return E.squareName(t.from) + E.squareName(t.move.to);
+  };
+  // The d5 Soldier is guarded by c6: taking it loses the Vizier
+  const guarded = () => emptyGame([
+    ['h1', 'pharaoh', 'white'], ['d1', 'vizier', 'white'],
+    ['h8', 'pharaoh', 'black'], ['d5', 'soldier', 'black'], ['c6', 'soldier', 'black'],
+  ]);
+  assert.strictEqual(choice(guarded(), easy), 'd1d5');
+  assert.notStrictEqual(choice(guarded(), casual), 'd1d5');
+  assert.strictEqual(choice(emptyGame(backRank, 'black'), casual), 'b8b1');
+  assert.ok(casual.maxDepth < medium.maxDepth);
+});
+
 test('computer takes a free Vizier', () => {
   const g = emptyGame([
     ['e1', 'pharaoh', 'white'], ['c3', 'sphinx', 'white'],

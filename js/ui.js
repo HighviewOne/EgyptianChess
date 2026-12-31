@@ -32,7 +32,7 @@ let muted = store.get('pharaoh-muted') === '1';
 
 // ── Opponent ─────────────────────────────────────────────────────────────────
 
-// human | easy | medium | hard | expert. A first visit starts against the computer on Easy; someone with a
+// human | easy | casual | medium | hard | expert. A first visit starts against the computer on Easy; someone with a
 // two-player game already under way from before this was the default keeps it.
 let preferredOpponent = store.get('pharaoh-opponent')
   || (/"(from|ankh)"/.test(store.get('pharaoh-game') || '') ? 'human' : 'easy');
