@@ -21,7 +21,7 @@ const LESSONS = [
     goal: 'Capture the black Vizier on d4 with your Sphinx.',
     pieces: [['b2', 'sphinx', 'white'], ['d4', 'vizier', 'black'], ['h1', 'pharaoh', 'white'], ['h8', 'pharaoh', 'black']],
     solved: (b) => whiteOn(b, 'd4', 'sphinx'),
-    hint: 'A knight jump can’t reach d4 from b2. Try sliding diagonally.',
+    hint: 'That move is legal, but the Vizier is still on d4. Try sliding diagonally from b2.',
     done: 'A knight could never reach d4 from b2. The Sphinx slid there diagonally.'
   },
   {

@@ -36,6 +36,17 @@ let opponentMode = store.get('pharaoh-opponent') || 'human';   // human | easy |
 let humanSide = store.get('pharaoh-side') === 'black' ? 'black' : 'white';
 flipped = humanSide === 'black';
 
+// In a game opened from a friend's link: the side this player has. The computer stays out of it,
+// but the player's own opponent setting is kept for their next game.
+let sharedSide = store.get('pharaoh-shared-side');
+if (sharedSide !== 'white' && sharedSide !== 'black') sharedSide = null;
+if (sharedSide) { opponentMode = 'human'; flipped = sharedSide === 'black'; }
+
+function setSharedSide(color) {
+  sharedSide = color;
+  store.set('pharaoh-shared-side', color || '');
+}
+
 const computerColor  = () => opponentMode === 'human' ? null : (humanSide === 'white' ? 'black' : 'white');
 const isComputerTurn = () => game.currentTurn === computerColor();
 
@@ -62,22 +73,19 @@ function playComputerTurn(t) {
     game.clickSquare(t.from);
     handleClick(t.move.to, t.promo);
   }
-  announceComputerTurn();
 }
 
-// Tells screen readers what the computer just played; the status line then says whose turn it is
-function announceComputerTurn() {
+// What the computer just played, in words, for the status line (which screen readers announce)
+function lastComputerMove() {
   const h = game.history[game.history.length - 1];
-  if (!h || h.color !== computerColor()) return;
+  if (!h || h.color !== computerColor()) return '';
   const name = E.PIECE_NAMES[h.piece];
-  announce(h.from === -1
+  return h.from === -1
     ? `Computer resurrects a ${name} on ${E.squareName(h.to)}`
-    : `Computer plays ${name} ${E.squareName(h.from)} to ${E.squareName(h.to)}`
-      + (h.captured ? `, captures ${E.PIECE_NAMES[h.captured]}` : '')
-      + (h.promo ? `, promotes to ${E.PIECE_NAMES[h.promo]}` : ''));
+    : `Computer: ${name} ${E.squareName(h.from)} to ${E.squareName(h.to)}`
+      + (h.captured ? `, takes ${E.PIECE_NAMES[h.captured]}` : '')
+      + (h.promo ? `, becomes ${E.PIECE_NAMES[h.promo]}` : '');
 }
-
-function announce(msg) { document.getElementById('announcer').textContent = msg; }
 
 let audioCtx = null;
 function ac() {
@@ -229,12 +237,18 @@ function flashNotice(msg) {
 }
 
 function shareUrl() {
-  return `${location.href.split('#')[0]}#g=${game.toShareCode()}`;
+  // The move count comes first, so a link that loses its end is noticed
+  const code = game.toShareCode();
+  return `${location.href.split('#')[0]}#g=${game.history.length}${code && '.' + code}`;
 }
 
 function openShareDialog() {
   const input = document.getElementById('share-url');
   input.value = shareUrl();
+  const turn = cap(game.currentTurn);
+  document.getElementById('share-turn').textContent = game.isOver()
+    ? 'This game is over; the link shows how it ended.'
+    : `The link opens with ${turn} to move. If you are ${turn}, make your move first.`;
   document.getElementById('share-copy').textContent = 'Copy Link';
   showDialog('share-dialog', input, document.getElementById('share-btn'));
   input.select();
@@ -261,7 +275,10 @@ function loadSharedGame() {
   history.replaceState(null, '', location.href.split('#')[0]);
   let code = '';
   try { code = decodeURIComponent(m[1]); } catch (_) {}
-  const shared = GameState.fromShareCode(code);
+  // Links start with their move count ("3.e2e4.d7d5.e4d5"); older ones don't have it
+  const counted = /^(\d+)(?:\.(.*))?$/.exec(code);
+  let shared = GameState.fromShareCode(counted ? counted[2] || '' : code);
+  if (counted && shared && shared.history.length !== Number(counted[1])) shared = null;
   if (!shared) { flashNotice('That game link isn’t valid — it may have been cut off'); return false; }
 
   const mine = game ? game.toShareCode() : '';
@@ -274,8 +291,8 @@ function loadSharedGame() {
   game = shared;
   // A shared game is played person to person, viewed from the side to move
   opponentMode = 'human';
-  store.set('pharaoh-opponent', opponentMode);
-  flipped = game.currentTurn === 'black';
+  setSharedSide(game.currentTurn);
+  flipped = sharedSide === 'black';
   flashNotice(game.isOver()
     ? 'Shared game opened — it has finished'
     : `Shared game opened — ${cap(game.currentTurn)} to move`);
@@ -399,6 +416,12 @@ function handleClick(idx, promo = null) {
 
   const result = game.clickSquare(idx);
 
+  if (result.action === 'none') {   // nothing selected and not one of the mover's pieces
+    const p = game.board[idx];
+    flashNotice(p ? `That is ${cap(p.color)}’s ${E.PIECE_NAMES[p.type]} — ${cap(game.currentTurn)} to move`
+      : `Choose a ${cap(game.currentTurn)} piece to move`);
+    return;
+  }
   if (result.action === 'select') { SFX.select(); }
   else if (result.action === 'move' || result.action === 'promotion') {
     const { from, to, captured, color } = result.record;
@@ -537,8 +560,37 @@ function hideDialogs() {
 
 // ── Status & counters ─────────────────────────────────────────────────────────
 
+// How each piece moves, short enough for the status line
+const MOVE_HINTS = {
+  pharaoh: 'one step any way', vizier: 'any distance, any way', chariot: 'straight lines',
+  priest: 'diagonals', sphinx: 'knight jump or 1–2 diagonally', soldier: 'forward, takes diagonally'
+};
+
+function selectionText() {
+  const i = game.selectedIdx;
+  const type = game.board[i].type;
+  const how = !game.legalMoves.length ? 'no legal moves'
+    : MOVE_HINTS[type] + (E.PYRAMID_SQUARES.has(i) && type !== 'pharaoh' && type !== 'vizier' ? ', or one step any way' : '');
+  return `${E.PIECE_NAMES[type]} — ${how}`;
+}
+
+function turnText() {
+  if (sharedSide) {
+    return game.currentTurn === sharedSide
+      ? `You are ${cap(sharedSide)} — your move`
+      : 'Move made — press Share Game to send it back';
+  }
+  const played = lastComputerMove();
+  if (played) return `${played} — ${cap(game.currentTurn)} to move`;
+  return game.status === 'check' ? `${cap(game.currentTurn)} must escape!`
+    : `${cap(game.currentTurn)} to move — ${REALM[game.currentTurn]} ${game.currentTurn === 'white' ? '☀' : '☽'}`;
+}
+
 function updateStatus() {
   const el = document.getElementById('status-text');
+  // Shared game: point at the next step once this player has moved
+  document.getElementById('share-btn').classList.toggle('next-step',
+    !!sharedSide && !game.isOver() && !game.pendingPromotion && game.currentTurn !== sharedSide);
 
   if (notice) {
     el.textContent = notice;
@@ -570,11 +622,11 @@ function updateStatus() {
   }
   switch (game.status) {
     case 'playing':
-      el.textContent = `${cap(game.currentTurn)} to move — ${REALM[game.currentTurn]} ${game.currentTurn === 'white' ? '☀' : '☽'}`;
+      el.textContent = game.selectedIdx !== null ? selectionText() : turnText();
       el.className = '';
       break;
     case 'check':
-      el.textContent = `⚔ Check! ${cap(game.currentTurn)} must escape!`;
+      el.textContent = `⚔ Check! ${game.selectedIdx !== null ? selectionText() : turnText()}`;
       el.className = 'check';
       break;
     case 'checkmate':
@@ -632,7 +684,8 @@ function updateAnkhBtns() {
       btn.classList.remove('used');
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
-      lbl.textContent = '1 resurrection remaining';
+      const back = game._getAnkhPiece(color);
+      lbl.textContent = back ? `returns your ${E.PIECE_NAMES[back.piece.type]}, uses your turn` : 'once you lose a piece';
     }
   }
 }
@@ -694,19 +747,23 @@ function resetGame() {
   reviewPly = null;
   hideDialogs();
   game.reset();
-  announce('');
+  if (sharedSide) {   // done with the friend's game: back to this player's own settings
+    setSharedSide(null);
+    opponentMode = store.get('pharaoh-opponent') || 'human';
+    flipped = humanSide === 'black';
+  }
   ankhHint = null;
   render();
 }
 
 function undoMove() {
+  // While looking at an earlier move, the first press only returns to the game
+  if (reviewPly !== null) { setReview(null); return; }
   stopThinking();
-  reviewPly = null;
   if (!game.undo()) return;
   // Against the computer, take back its reply too so it is your turn again
   if (isComputerTurn() && game.canUndo()) game.undo();
   hideDialogs();
-  announce('');
   ankhHint = null;
   render();
 }
@@ -755,6 +812,7 @@ window.addEventListener('hashchange', () => {
 document.getElementById('opponent-select').addEventListener('change', e => {
   stopThinking();
   opponentMode = e.target.value;
+  setSharedSide(null);
   store.set('pharaoh-opponent', opponentMode);
   if (game.ankhMode && isComputerTurn()) game.cancelAnkh();
   render();

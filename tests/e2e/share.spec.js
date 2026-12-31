@@ -5,7 +5,7 @@ test('share link round trip between two players', async ({ page, browser }) => {
   await play(page, 'e2-e4', 'd7-d5', 'e4-d5');
   await page.click('#share-btn');
   const link = await page.locator('#share-url').inputValue();
-  expect(link).toMatch(/#g=e2e4\.d7d5\.e4d5$/);
+  expect(link).toMatch(/#g=3\.e2e4\.d7d5\.e4d5$/);
   await page.keyboard.press('Escape');
   await expect(page.locator('#share-dialog')).toBeHidden();
 
@@ -56,5 +56,35 @@ test('copy button copies the link', async ({ page, browserName }) => {
   await page.click('#share-btn');
   await page.click('#share-copy');
   await expect(page.locator('#share-copy')).toHaveText(/copied/i);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/#g=e2e4$/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/#g=1\.e2e4$/);
+});
+
+test('the friend is told their side and what to do after moving, and keeps their settings', async ({ page }) => {
+  await page.goto('/');
+  await page.selectOption('#opponent-select', 'easy');
+  await page.goto('about:blank');
+  await page.goto('/#g=3.e2e4.e7e5.g1f3');
+  await page.evaluate(() => { notice = null; updateStatus(); });   // skip the 6 s "opened" message
+  await expect(status(page)).toHaveText('You are Black — your move');
+  await play(page, 'b8-c6');
+  await expect(status(page)).toHaveText('Move made — press Share Game to send it back');
+  await expect(page.locator('#share-btn')).toHaveClass(/next-step/);
+
+  await page.reload();   // still the friend's game: the computer must not move
+  await expect(status(page)).toHaveText(/press Share Game/);
+  await page.click('#share-btn');
+  await expect(page.locator('#share-turn')).toContainText('opens with White to move');
+  await page.keyboard.press('Escape');
+
+  await page.click('#new-game-btn');
+  await expect(page.locator('#opponent-select')).toHaveValue('easy');
+});
+
+test('a link cut off between moves is refused; older links without a count still open', async ({ page }) => {
+  await page.goto('/#g=3.e2e4.e7e5');
+  await expect(status(page)).toHaveText(/isn’t valid/i);
+  expect(await plies(page)).toBe(0);
+  await page.goto('about:blank');
+  await page.goto('/#g=e2e4.e7e5');
+  expect(await plies(page)).toBe(2);
 });
