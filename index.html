@@ -31,7 +31,7 @@
 <div class="app">
 
   <!-- Hieroglyph frieze -->
-  <div class="frieze">
+  <div class="frieze" aria-hidden="true">
     <div class="line"></div>
     <div class="glyphs">𓂀 𓋹 𓆗 𓊽 𓃬 𓀎 𓁢 𓇋</div>
     <div class="line"></div>
@@ -39,7 +39,7 @@
 
   <!-- Header -->
   <header class="header">
-    <div class="crest">𓂀 𓋹 𓆙 𓃬 𓀎</div>
+    <div class="crest" aria-hidden="true">𓂀 𓋹 𓆙 𓃬 𓀎</div>
     <h1>PHARAOH<span class="accent">'</span>S CHESS</h1>
     <p class="sub">The Ancient Game of Strategy</p>
   </header>
@@ -51,9 +51,9 @@
     <aside class="panel" id="black-panel">
       <div class="panel-inner">
         <div class="panel-name">
-          <span class="glyph">𓁢</span>
+          <span class="glyph" aria-hidden="true">𓁢</span>
           <div class="realm">Upper Egypt</div>
-          <div class="side">☽ Black</div>
+          <div class="side"><span aria-hidden="true">☽</span> Black</div>
         </div>
         <div class="panel-section-label">Lost Pieces</div>
         <div class="captured" id="black-captured"></div>
@@ -66,35 +66,35 @@
     <div class="board-stage">
 
       <div class="board-frame">
-        <div class="frame-glyphs top">𓂀 𓋹 𓆗 𓊽 𓃬 𓀎 𓁢 𓇋</div>
+        <div class="frame-glyphs top" aria-hidden="true">𓂀 𓋹 𓆗 𓊽 𓃬 𓀎 𓁢 𓇋</div>
 
         <div class="board-with-labels">
           <div class="corner"></div>
-          <div class="file-labels">
+          <div class="file-labels" aria-hidden="true">
             <span>a</span><span>b</span><span>c</span><span>d</span>
             <span>e</span><span>f</span><span>g</span><span>h</span>
           </div>
           <div class="corner"></div>
 
-          <div class="rank-labels">
+          <div class="rank-labels" aria-hidden="true">
             <span>8</span><span>7</span><span>6</span><span>5</span>
             <span>4</span><span>3</span><span>2</span><span>1</span>
           </div>
           <div id="board" class="board" role="group" aria-label="Board — arrow keys to move between squares, Enter to select"></div>
-          <div class="rank-labels">
+          <div class="rank-labels" aria-hidden="true">
             <span>8</span><span>7</span><span>6</span><span>5</span>
             <span>4</span><span>3</span><span>2</span><span>1</span>
           </div>
 
           <div class="corner"></div>
-          <div class="file-labels">
+          <div class="file-labels" aria-hidden="true">
             <span>a</span><span>b</span><span>c</span><span>d</span>
             <span>e</span><span>f</span><span>g</span><span>h</span>
           </div>
           <div class="corner"></div>
         </div>
 
-        <div class="frame-glyphs bottom">𓋹 𓂀 𓇋 𓀎 𓃬 𓊽 𓆗 𓁢</div>
+        <div class="frame-glyphs bottom" aria-hidden="true">𓋹 𓂀 𓇋 𓀎 𓃬 𓊽 𓆗 𓁢</div>
 
         <!-- FX layers (positioned inside frame) -->
         <div class="fx-layer" id="fx-layer"></div>
@@ -131,13 +131,13 @@
       <!-- Controls: new-game + move log -->
       <div class="controls-row">
         <div class="control-btns">
-          <button class="btn" id="new-game-btn">⟳ New Game</button>
-          <button class="btn" id="learn-btn" title="Three short lessons on the Sphinx, the Ankh and the Pyramid">📜 Learn the Rules</button>
-          <button class="btn" id="undo-btn" title="Take back the last move (Ctrl+Z)" disabled>↶ Take Back</button>
-          <button class="btn" id="flip-btn" title="Turn the board around">⇅ Flip Board</button>
-          <button class="btn" id="mute-btn" aria-pressed="false">🔊 Sound On</button>
-          <button class="btn" id="share-btn" title="Send this game to a friend as a link">🔗 Share Game</button>
-          <button class="btn" id="install-btn" title="Add Pharaoh's Chess to your device — it plays offline" hidden>⬇ Install App</button>
+          <button class="btn" id="new-game-btn"><span aria-hidden="true">⟳</span> New Game</button>
+          <button class="btn" id="learn-btn" title="Three short lessons on the Sphinx, the Ankh and the Pyramid"><span aria-hidden="true">📜</span> Learn the Rules</button>
+          <button class="btn" id="undo-btn" title="Take back the last move (Ctrl+Z)" disabled><span aria-hidden="true">↶</span> Take Back</button>
+          <button class="btn" id="flip-btn" title="Turn the board around"><span aria-hidden="true">⇅</span> Flip Board</button>
+          <button class="btn" id="mute-btn" aria-pressed="false"><span aria-hidden="true">🔊</span> Sound On</button>
+          <button class="btn" id="share-btn" title="Send this game to a friend as a link"><span aria-hidden="true">🔗</span> Share Game</button>
+          <button class="btn" id="install-btn" title="Add Pharaoh's Chess to your device — it plays offline" hidden><span aria-hidden="true">⬇</span> Install App</button>
         </div>
         <div class="log-box">
           <h4>Sacred Scroll</h4>
@@ -156,9 +156,9 @@
     <aside class="panel" id="white-panel">
       <div class="panel-inner">
         <div class="panel-name">
-          <span class="glyph">𓀭</span>
+          <span class="glyph" aria-hidden="true">𓀭</span>
           <div class="realm">Lower Egypt</div>
-          <div class="side">☀ White</div>
+          <div class="side"><span aria-hidden="true">☀</span> White</div>
         </div>
         <div class="panel-section-label">Lost Pieces</div>
         <div class="captured" id="white-captured"></div>
@@ -173,12 +173,12 @@
   <details class="rules-box">
     <summary>Rules of Egypt</summary>
     <div class="rules-content">
-      <div class="rules-learn"><button type="button" class="btn" id="rules-learn-btn">📜 Try the three Egyptian rules in a short tutorial</button></div>
+      <div class="rules-learn"><button type="button" class="btn" id="rules-learn-btn"><span aria-hidden="true">📜</span> Try the three Egyptian rules in a short tutorial</button></div>
       <div><b>Pharaoh</b> (King) — One square any direction.</div>
       <div><b>Vizier</b> (Queen) — Any distance, any direction.</div>
       <div><b>Chariot</b> (Rook) — Any distance, ranks &amp; files.</div>
       <div><b>Priest</b> (Bishop, Anubis) — Any distance, diagonals.</div>
-      <div><b><span class="glyph">𓃬</span> Sphinx</b> (Extended Knight) — Standard knight L-jump <em>and</em> slides 1–2 squares diagonally without jumping over pieces.</div>
+      <div><b><span class="glyph" aria-hidden="true">𓃬</span> Sphinx</b> (Extended Knight) — Standard knight L-jump <em>and</em> slides 1–2 squares diagonally without jumping over pieces.</div>
       <div><b>Soldier</b> (Pawn) — Forward 1; 2 from start; captures diagonally. En passant applies. Promotes at far rank.</div>
       <div><b>☥ Ankh Resurrection</b> — Once per game per side: spend your turn to place your most recently lost piece on any empty square in your back two ranks. Cannot leave you in check.</div>
       <div><b>Promoted pieces</b> that are captured are lost as Soldiers — the Ankh returns the soul as it was born.</div>
@@ -193,11 +193,11 @@
 <!-- Promotion dialog -->
 <div class="dialog-overlay hidden" id="promo-dialog" role="dialog" aria-modal="true" aria-labelledby="promo-dialog-title">
   <div class="dialog-box">
-    <div class="crest-large">𓋹</div>
+    <div class="crest-large" aria-hidden="true">𓋹</div>
     <h3 id="promo-dialog-title">Choose Promotion</h3>
     <div class="promo-btns" id="promo-pieces"></div>
     <div class="over-actions">
-      <button class="btn" id="promo-undo-btn">↶ Take Back</button>
+      <button class="btn" id="promo-undo-btn"><span aria-hidden="true">↶</span> Take Back</button>
     </div>
   </div>
 </div>
@@ -214,7 +214,7 @@
     <p class="tutorial-feedback" id="tutorial-feedback" role="status" aria-live="polite"></p>
     <div class="over-actions">
       <button class="btn ankh-btn" id="tutorial-ankh" aria-pressed="false" hidden>Use the Ankh</button>
-      <button class="btn" id="tutorial-restart">↺ Start lesson again</button>
+      <button class="btn" id="tutorial-restart"><span aria-hidden="true">↺</span> Start lesson again</button>
       <button class="btn" id="tutorial-next" hidden>Next lesson ⟶</button>
       <button class="btn" id="tutorial-close">Close</button>
     </div>
@@ -224,7 +224,7 @@
 <!-- Share dialog -->
 <div class="dialog-overlay hidden" id="share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
   <div class="dialog-box">
-    <div class="crest-large">𓂀</div>
+    <div class="crest-large" aria-hidden="true">𓂀</div>
     <h3 id="share-title">Share This Game</h3>
     <p class="over-message">Send this link to your opponent. It opens this exact position — they make their move and send you a link back.</p>
     <input class="share-url" id="share-url" type="text" readonly aria-label="Game link">
@@ -238,12 +238,12 @@
 <!-- Game-over dialog -->
 <div class="dialog-overlay hidden" id="over-dialog" role="dialog" aria-modal="true" aria-labelledby="over-title">
   <div class="dialog-box">
-    <div class="crest-large" id="over-crest">𓂀</div>
+    <div class="crest-large" id="over-crest" aria-hidden="true">𓂀</div>
     <h3 id="over-title">Checkmate</h3>
     <p class="over-message" id="over-msg"></p>
     <div class="over-actions">
-      <button class="btn" id="over-new-btn">⟳ New Game</button>
-      <button class="btn" id="over-undo-btn">↶ Take Back</button>
+      <button class="btn" id="over-new-btn"><span aria-hidden="true">⟳</span> New Game</button>
+      <button class="btn" id="over-undo-btn"><span aria-hidden="true">↶</span> Take Back</button>
       <button class="btn" id="over-view-btn">View Board</button>
     </div>
   </div>

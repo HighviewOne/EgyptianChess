@@ -121,10 +121,10 @@ function startLesson(n) {
   render();
 }
 
-function squareLabel(i, piece, isTarget) {
+function squareLabel(i, piece, isTarget, inCheck) {
   const name = E.squareName(i);
   const what = piece ? `${piece.color === 'white' ? 'White' : 'Black'} ${E.PIECE_NAMES[piece.type]}` : 'empty';
-  return `${name}, ${what}${E.PYRAMID_SQUARES.has(i) ? ', Pyramid' : ''}${isTarget ? ', can move here' : ''}`;
+  return `${name}, ${what}${E.PYRAMID_SQUARES.has(i) ? ', Pyramid' : ''}${inCheck ? ', in check' : ''}${isTarget ? ', can move here' : ''}`;
 }
 
 function render() {
@@ -162,7 +162,7 @@ function render() {
     // Square names along the edges, since the lessons refer to squares like d4
     if (col === 0) el.insertAdjacentHTML('beforeend', `<span class="tut-coord rank" aria-hidden="true">${8 - row}</span>`);
     if (row === 7) el.insertAdjacentHTML('beforeend', `<span class="tut-coord file" aria-hidden="true">${'abcdefgh'[col]}</span>`);
-    el.setAttribute('aria-label', squareLabel(i, piece, targets.has(i)));
+    el.setAttribute('aria-label', squareLabel(i, piece, targets.has(i), i === kingCheck));
     boardEl.appendChild(el);
   }
   if (hadFocus) boardEl.querySelector(`[data-idx="${focusIdx}"]`)?.focus();

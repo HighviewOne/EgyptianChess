@@ -360,7 +360,7 @@ body::after {
   font-family: 'Cinzel', serif;
   font-size: 11px;
   letter-spacing: 1px;
-  color: var(--gold-deep);
+  color: var(--gold);
 }
 .file-labels { flex-direction: row; justify-content: space-around; align-items: center; }
 .rank-labels { flex-direction: column; justify-content: space-around; align-items: center; }
@@ -483,7 +483,8 @@ body::after {
   width: 18px; height: 18px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--gold-bright) 0%, var(--gold) 60%, transparent 100%);
-  box-shadow: 0 0 10px rgba(245,213,116,0.6);
+  /* Dark rim: the gold dot alone vanishes on a light square */
+  box-shadow: 0 0 0 2px var(--ink), 0 0 10px rgba(245,213,116,0.6);
   pointer-events: none;
   z-index: 3;
   animation: dot-pulse 1.4s ease-in-out infinite;
@@ -508,6 +509,12 @@ body::after {
   50%       { opacity: 1; box-shadow: 0 0 20px rgba(193,74,46,0.8), inset 0 0 18px rgba(193,74,46,0.5); }
 }
 
+/* The red of captures and check is close to the squares' browns, so each gets a contrasting line */
+.move-cap { outline: 1.5px solid var(--cue-line); }
+.square.in-check:not(:focus-visible) { outline: 2px solid var(--cue-line); outline-offset: -7px; }
+.square.light { --cue-line: var(--ink); }
+.square.dark  { --cue-line: #ffe9b0; }
+
 /* Ankh target */
 .square.ankh-target { animation: ankh-sq 1s ease-in-out infinite alternate; }
 .square.ankh-target::after {
@@ -520,12 +527,13 @@ body::after {
   z-index: 2;
   animation: ankh-sq-glyph 1s ease-in-out infinite alternate;
 }
+.square.light.ankh-target::after { color: #0f4a47; text-shadow: none; }
 @keyframes ankh-sq {
   from { box-shadow: inset 0 0 0 2px rgba(61,189,181,0.4), inset 0 0 16px rgba(61,189,181,0.2); }
   to   { box-shadow: inset 0 0 0 2px rgba(61,189,181,0.9), inset 0 0 26px rgba(61,189,181,0.5); }
 }
 @keyframes ankh-sq-glyph {
-  from { opacity: 0.5; transform: scale(0.9); }
+  from { opacity: 0.85; transform: scale(0.9); }
   to   { opacity: 1;   transform: scale(1.06); }
 }
 
@@ -597,7 +605,7 @@ body::after {
 .status-bar::before { left: 14px; }
 .status-bar::after  { right: 14px; }
 #status-text { color: var(--gold-bright); }
-#status-text.check { color: var(--carnelian); animation: text-flash 0.6s alternate infinite; }
+#status-text.check { color: #f0836a; animation: text-flash 0.6s alternate infinite; }
 #status-text.over  { color: var(--gold-bright); }
 #status-text.ankh  { color: var(--turquoise); }
 @keyframes text-flash {
@@ -632,7 +640,7 @@ body::after {
   outline: 2px solid var(--turquoise);
   outline-offset: 2px;
 }
-.control-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+.control-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; }
 .control-btns #install-btn { grid-column: span 2; }
 .control-btns [hidden] { display: none; }
 .share-url {
@@ -709,14 +717,15 @@ body::after {
   flex-shrink: 0;
 }
 #move-log { flex: 1; overflow-y: auto; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11px; }
-.mrow { display: grid; grid-template-columns: 24px 1fr 1fr; gap: 4px; padding: 1px 2px; }
+.mrow { display: grid; align-items: center; grid-template-columns: 24px 1fr 1fr; gap: 4px; padding: 1px 2px; }
 .mrow:nth-child(even) { background: rgba(245,213,116,0.04); }
-.mnum { color: var(--stone-light); }
+.mnum { color: var(--sand-mid); }
 .mw   { color: var(--gold-bright); }
 .mb   { color: var(--sand-mid); }
 #move-log button {
   font: inherit; text-align: left;
   background: none; border: 0; padding: 0 3px; margin: 0;
+  min-height: 24px;
   border-radius: 2px;
   cursor: pointer;
   justify-self: start;
@@ -729,6 +738,7 @@ body::after {
 .log-nav { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
 .log-nav button {
   font-size: 11px; line-height: 1;
+  min-width: 32px; min-height: 26px;
   padding: 3px 9px;
   background: rgba(245,213,116,0.06);
   border: 1px solid var(--stone-mid);
@@ -951,8 +961,8 @@ body::after {
 }
 .tut-coord.rank { top: 2px; left: 3px; }
 .tut-coord.file { bottom: 2px; right: 3px; }
-.square.light .tut-coord { color: rgba(60,36,12,0.75); }
-.square.dark  .tut-coord { color: rgba(240,214,138,0.8); }
+.square.light .tut-coord { color: rgba(40,24,8,0.95); }
+.square.dark  .tut-coord { color: #ffe9b0; }
 .tutorial-feedback {
   min-height: 2.6em; margin: 0 0 6px;
   font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px; color: var(--sand-pale);
@@ -1030,6 +1040,23 @@ body::after {
   .ankh-btn::before { left: 8px; }
   .ankh-counter { letter-spacing: 0.5px; }
   .dialog-box { padding: 24px 18px; }
+  .control-btns .btn { white-space: normal; padding: 10px 8px; }
+}
+@media (max-width: 360px) {
+  .control-btns .btn { letter-spacing: 1px; }
+  .ankh-btn { padding-left: 22px; padding-right: 4px; letter-spacing: 0; }
+}
+/* Fingers need more room than a mouse */
+@media (pointer: coarse) {
+  .log-nav button { min-width: 44px; min-height: 36px; }
+  .log-box { max-height: 190px; }
+}
+
+/* High Contrast mode: keep the boards' own colours, which are what tell the two sides, legal moves
+   and check apart, and mark pressed or current buttons with the system highlight */
+@media (forced-colors: active) {
+  .board, .captured, .promo-piece { forced-color-adjust: none; }
+  .ankh-btn.active, #tutorial-ankh[aria-pressed="true"], #move-log button.current, .panel.active { outline: 2px solid Highlight; }
 }
 
 /* Scrollbars */
