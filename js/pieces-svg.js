@@ -40,42 +40,35 @@ const PHARAOH_SVG = `
 
 const VIZIER_SVG = `
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <!-- Isis / Hathor crown silhouette: horns + sun disk + face -->
-  <!-- Horns -->
+  <!-- The pharaoh's chief official: a standing figure in a long robe, seal of office at the neck -->
+  <!-- Head and neck -->
+  <ellipse cx="50" cy="17" rx="10.5" ry="12.5" fill="currentColor"/>
+  <rect x="45" y="26" width="10" height="8" fill="currentColor"/>
+  <!-- Robe with sleeves, flaring to the ground -->
   <path fill="currentColor" d="
-    M 30 28
-    C 22 22, 18 14, 22 8
-    C 26 14, 32 18, 36 22 Z"/>
-  <path fill="currentColor" d="
-    M 70 28
-    C 78 22, 82 14, 78 8
-    C 74 14, 68 18, 64 22 Z"/>
-  <!-- Sun disk -->
-  <circle cx="50" cy="20" r="9" fill="currentColor"/>
-  <circle cx="50" cy="20" r="5" fill="rgba(0,0,0,0.25)"/>
-  <!-- Headdress / hair -->
-  <path fill="currentColor" d="
-    M 50 28
-    C 34 28, 26 38, 26 52
-    L 24 70
-    L 30 78
-    L 34 86
-    L 50 88
-    L 66 86
-    L 70 78
-    L 76 70
-    L 74 52
-    C 74 38, 66 28, 50 28 Z"/>
-  <!-- Hair stripes -->
-  <path stroke="rgba(0,0,0,0.3)" stroke-width="1" fill="none" d="
-    M 30 50 L 28 78
-    M 36 46 L 34 84
-    M 64 46 L 66 84
-    M 70 50 L 72 78"/>
-  <!-- Eye of horus stripe -->
-  <path fill="rgba(0,0,0,0.5)" d="M 38 56 Q 50 50 62 56 L 60 60 Q 50 56 40 60 Z"/>
-  <ellipse cx="44" cy="58" rx="1.6" ry="1" fill="rgba(0,0,0,0.7)"/>
-  <ellipse cx="56" cy="58" rx="1.6" ry="1" fill="rgba(0,0,0,0.7)"/>
+    M 50 31
+    C 62 31, 74 34, 76 42
+    L 79 58
+    L 70 60
+    L 67 50
+    L 82 94
+    L 18 94
+    L 33 50
+    L 30 60
+    L 21 58
+    L 24 42
+    C 26 34, 38 31, 50 31 Z"/>
+  <!-- Neck cord and seal -->
+  <path stroke="rgba(0,0,0,0.5)" stroke-width="2.4" fill="none" d="M 40 32 L 50 51 L 60 32"/>
+  <rect x="45.5" y="50" width="9" height="12" rx="4" fill="rgba(0,0,0,0.5)"/>
+  <!-- Robe folds -->
+  <path stroke="rgba(0,0,0,0.35)" stroke-width="2" fill="none" d="
+    M 42 68 L 36 92
+    M 50 68 L 50 92
+    M 58 68 L 64 92"/>
+  <!-- Eyes hint -->
+  <ellipse cx="46" cy="17" rx="1.8" ry="1.1" fill="rgba(0,0,0,0.5)"/>
+  <ellipse cx="54" cy="17" rx="1.8" ry="1.1" fill="rgba(0,0,0,0.5)"/>
 </svg>`;
 
 const CHARIOT_SVG = `
