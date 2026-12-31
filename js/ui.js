@@ -62,7 +62,23 @@ function playComputerTurn(t) {
     game.clickSquare(t.from);
     handleClick(t.move.to, t.promo);
   }
+  announceComputerTurn();
 }
+
+// Tells screen readers what the computer just played; the status line then says whose turn it is
+function announceComputerTurn() {
+  const h = game.history[game.history.length - 1];
+  if (!h || h.color !== computerColor()) return;
+  const name = E.PIECE_NAMES[h.piece];
+  announce(h.from === -1
+    ? `Computer resurrects a ${name} on ${E.squareName(h.to)}`
+    : `Computer plays ${name} ${E.squareName(h.from)} to ${E.squareName(h.to)}`
+      + (h.captured ? `, captures ${E.PIECE_NAMES[h.captured]}` : '')
+      + (h.promo ? `, promotes to ${E.PIECE_NAMES[h.promo]}` : ''));
+}
+
+function announce(msg) { document.getElementById('announcer').textContent = msg; }
+
 let audioCtx = null;
 function ac() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -219,8 +235,7 @@ function openShareDialog() {
   const input = document.getElementById('share-url');
   input.value = shareUrl();
   document.getElementById('share-copy').textContent = 'Copy Link';
-  document.getElementById('share-dialog').classList.remove('hidden');
-  input.focus();
+  showDialog('share-dialog', input, document.getElementById('share-btn'));
   input.select();
 }
 
@@ -425,7 +440,6 @@ function handleBoardKey(e) {
 }
 
 function showPromoDialog() {
-  const dialog = document.getElementById('promo-dialog');
   const cont   = document.getElementById('promo-pieces');
   cont.innerHTML = '';
   const color = game.pendingPromotion.color;
@@ -442,22 +456,50 @@ function showPromoDialog() {
     btn.onclick = () => {
       game.promotePiece(type);
       SFX.move();
-      dialog.classList.add('hidden');
+      hideDialogs();
       render();
       afterTurn();
     };
     cont.appendChild(btn);
   }
-  dialog.classList.remove('hidden');
-  cont.querySelector('button').focus();
+  showDialog('promo-dialog', cont.querySelector('button'));
+}
+
+// ── Dialogs ──────────────────────────────────────────────────────────────────
+
+// The open dialog on top (later ones in the page are drawn over earlier ones), or null
+function topDialog() {
+  const open = document.querySelectorAll('.dialog-overlay:not(.hidden)');
+  return open[open.length - 1] || null;
+}
+
+let dialogOpener = null;   // gets the keyboard focus back when the dialog closes
+
+function showDialog(id, focusEl, opener = document.activeElement) {
+  if (!opener?.closest('.dialog-overlay')) dialogOpener = opener;
+  document.getElementById(id).classList.remove('hidden');
+  focusEl.focus();
+}
+
+const dialogControls = (dialog) =>
+  [...dialog.querySelectorAll('button, input')].filter(el => !el.disabled && el.tabIndex >= 0 && el.offsetParent);
+
+// Tab goes round the open dialog instead of out to the page behind it
+function keepTabInDialog(e, dialog) {
+  const controls = dialogControls(dialog);
+  if (!controls.length) return;
+  const at = controls.indexOf(document.activeElement);
+  const edge = e.shiftKey ? 0 : controls.length - 1;
+  if (at !== -1 && at !== edge) return;
+  e.preventDefault();
+  controls[e.shiftKey ? controls.length - 1 : 0].focus();
 }
 
 function showOverDialog(crest, title, msg) {
   document.getElementById('over-crest').textContent = crest;
   document.getElementById('over-title').textContent = title;
   document.getElementById('over-msg').textContent   = msg;
-  document.getElementById('over-dialog').classList.remove('hidden');
-  document.getElementById('over-new-btn').focus();
+  showDialog('over-dialog', document.getElementById('over-new-btn'));
 }
 
 function triggerGameOver() {
@@ -478,9 +520,17 @@ function triggerDraw() {
 }
 
 function hideDialogs() {
+  const hadFocus = !!document.activeElement?.closest('.dialog-overlay');
   document.getElementById('share-dialog').classList.add('hidden');
   document.getElementById('promo-dialog').classList.add('hidden');
   document.getElementById('over-dialog').classList.add('hidden');
+  if (!hadFocus) return;
+  const under = topDialog();   // e.g. a tutorial that was open when the computer ended the game
+  // The board is redrawn after every move, so a square is found again by its index
+  const back = under ? dialogControls(under)[0]
+    : dialogOpener?.isConnected && dialogOpener.closest('button') && !dialogOpener.closest('#board') ? dialogOpener
+    : squareEl(focusIdx);
+  back?.focus({ preventScroll: true });
 }
 
 // ── Status & counters ─────────────────────────────────────────────────────────
@@ -642,6 +692,7 @@ function resetGame() {
   reviewPly = null;
   hideDialogs();
   game.reset();
+  announce('');
   ankhHint = null;
   render();
 }
@@ -653,6 +704,7 @@ function undoMove() {
   // Against the computer, take back its reply too so it is your turn again
   if (isComputerTurn() && game.canUndo()) game.undo();
   hideDialogs();
+  announce('');
   ankhHint = null;
   render();
 }
@@ -729,12 +781,18 @@ document.getElementById('nav-next').addEventListener('click', () => setReview(sh
 document.getElementById('nav-live').addEventListener('click', () => setReview(null));
 
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoMove(); return; }
+  const dialog = topDialog();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    // Only the dialogs that offer Take Back may change the game behind them
+    if (!dialog || dialog.id === 'promo-dialog' || dialog.id === 'over-dialog') undoMove();
+    return;
+  }
+  if (e.key === 'Tab' && dialog) { keepTabInDialog(e, dialog); return; }
   // ← → Home End step through the moves (the board keeps its own arrow-key focus)
   const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   const inBoard = e.target.closest?.('#board') || e.target.tagName === 'SELECT';
-  const dialogOpen = !!document.querySelector('.dialog-overlay:not(.hidden)');
-  if (!inBoard && !dialogOpen && !game.ankhMode && (step || e.key === 'Home' || e.key === 'End')) {
+  if (!inBoard && !dialog && !game.ankhMode && (step || e.key === 'Home' || e.key === 'End')) {
     e.preventDefault();
     if (e.key === 'Home') setReview(0);
     else if (e.key === 'End') setReview(null);
