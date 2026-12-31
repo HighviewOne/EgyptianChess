@@ -641,7 +641,7 @@ body::after {
   outline-offset: 2px;
 }
 .control-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; }
-.control-btns #install-btn { grid-column: span 2; }
+.control-btns #share-btn:has(+ #install-btn[hidden]) { grid-column: span 2; }   /* five buttons: fill the last row */
 .control-btns [hidden] { display: none; }
 #share-btn.next-step { border-color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright), 0 0 14px rgba(245,213,116,0.5); }
 .share-url {
@@ -694,6 +694,9 @@ body::after {
 .game-options select:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 2px; }
 #status-text.thinking { color: var(--sand-pale); }
 
+.game-options .btn { padding: 7px 14px; }
+.copy-field { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
+
 /* Move log */
 .log-box {
   flex: 1;
@@ -736,7 +739,8 @@ body::after {
 #move-log button:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 1px; }
 
 /* Step through earlier positions */
-.log-nav { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+#copy-moves { font-family: 'Cinzel', serif; letter-spacing: 1px; white-space: nowrap; }
+.log-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
 .log-nav button {
   font-size: 11px; line-height: 1;
   min-width: 32px; min-height: 26px;
@@ -998,7 +1002,6 @@ body::after {
   .status-bar { grid-area: status; box-sizing: border-box; }
   .game-options { grid-area: options; }
   .control-btns { grid-area: controls; grid-template-columns: repeat(3, 1fr); }
-  .control-btns #install-btn { grid-column: span 3; }
   /* contain: size so a long game scrolls inside the box instead of stretching the row */
   .log-box { grid-area: log; align-self: stretch; max-height: none; contain: size; }
 }
@@ -1009,7 +1012,7 @@ body::after {
      so the board fits on screen and each side's Ankh button stays near it */
   .game-layout {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "frame frame" "status status" "black white" "options options" "controls controls";
+    grid-template-areas: "frame frame" "status status" "options options" "black white" "controls controls";
     gap: 12px;
     max-width: 700px; margin: 0 auto;
   }
@@ -1033,7 +1036,12 @@ body::after {
   .board-frame { padding: 10px; }
   .board-frame .frame-glyphs { display: none; }
   .header h1 { letter-spacing: 6px; font-size: 26px; }
+  .header .sub { letter-spacing: 1.5px; }
   .controls-row { flex-direction: column; }
+  /* Opponent and side share a row, with the lessons under them, so a newcomer sees all three */
+  .game-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .game-options label { flex-direction: column; align-items: stretch; gap: 3px; text-align: center; }
+  .game-options .btn { grid-column: span 2; }
   .game-layout { gap: 10px 8px; }
   .panel-name .realm { letter-spacing: 2px; }
   .panel-name .side { font-size: 15px; letter-spacing: 3px; }

@@ -173,12 +173,13 @@ class GameState {
   }
 
   _insufficientMaterial() {
-    // A pending resurrection can still bring material back
-    for (const color of [COLORS.WHITE, COLORS.BLACK]) {
-      if (!this.ankhUsed[color] && this._getAnkhPiece(color)) return false;
-    }
-    // Lone Pharaohs, or a single Priest (a bishop cannot force mate)
+    // Everything besides the Pharaohs: on the board, or waiting for an unused Ankh
     const extra = this.board.filter(p => p && p.type !== PIECES.PHARAOH);
+    for (const color of [COLORS.WHITE, COLORS.BLACK]) {
+      const waiting = !this.ankhUsed[color] && this._getAnkhPiece(color);
+      if (waiting) extra.push(waiting.piece);
+    }
+    // Nothing, or a single Priest (a bishop cannot force mate)
     return extra.length === 0 || (extra.length === 1 && extra[0].type === PIECES.PRIEST);
   }
 

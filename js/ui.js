@@ -2,7 +2,7 @@ const E = window.PharaohEngine;
 
 // Decorative hieroglyphs carved into squares
 const SQ_GLYPHS = ['𓂀','𓋹','𓆗','𓊽','𓃬','𓀎','𓁢','𓇋','𓎛','𓍯','𓏛','𓂓','𓃀','𓆣','𓄿','𓀀'];
-const REALM = { white: 'Lower Egypt', black: 'Upper Egypt' };
+const REALM = { white: 'Upper Egypt', black: 'Lower Egypt' }   // Upper Egypt wore the white crown;
 
 let game;
 let flipped  = false;   // Black at the bottom
@@ -32,7 +32,12 @@ let muted = store.get('pharaoh-muted') === '1';
 
 // ── Opponent ─────────────────────────────────────────────────────────────────
 
-let opponentMode = store.get('pharaoh-opponent') || 'human';   // human | easy | medium | hard | expert
+// human | easy | medium | hard | expert. A first visit starts against the computer on Easy; someone with a
+// two-player game already under way from before this was the default keeps it.
+let preferredOpponent = store.get('pharaoh-opponent')
+  || (/"(from|ankh)"/.test(store.get('pharaoh-game') || '') ? 'human' : 'easy');
+store.set('pharaoh-opponent', preferredOpponent);
+let opponentMode = preferredOpponent;
 let humanSide = store.get('pharaoh-side') === 'black' ? 'black' : 'white';
 flipped = humanSide === 'black';
 
@@ -254,17 +259,39 @@ function openShareDialog() {
   input.select();
 }
 
+// `field` is a text box holding the same text, for browsers without the clipboard API
+// (it needs https or localhost, so pages opened from disk don't have it)
+async function copyText(field) {
+  try { await navigator.clipboard.writeText(field.value); return true; } catch (_) {}
+  field.select();
+  try { return document.execCommand('copy'); } catch (_) { return false; }
+}
+
 async function copyShareLink() {
-  const input = document.getElementById('share-url');
-  const btn = document.getElementById('share-copy');
-  let ok = false;
-  try { await navigator.clipboard.writeText(input.value); ok = true; } catch (_) {}
-  if (!ok) {
-    // Clipboard API needs https or localhost; fall back for pages opened from disk
-    input.select();
-    try { ok = document.execCommand('copy'); } catch (_) {}
+  const ok = await copyText(document.getElementById('share-url'));
+  document.getElementById('share-copy').textContent = ok ? 'Copied ✓' : 'Select the link and copy it';
+}
+
+// The Sacred Scroll as numbered text, with the result once the game is over
+function movesText() {
+  const lines = [];
+  for (let i = 0; i < game.history.length; i += 2) {
+    lines.push(`${i / 2 + 1}. ${game.history.slice(i, i + 2).map(h => h.notation).join(' ')}`);
   }
-  btn.textContent = ok ? 'Copied ✓' : 'Select the link and copy it';
+  if (game.isOver()) lines.push(game.winner ? (game.winner === 'white' ? '1-0' : '0-1') : '½-½');
+  return lines.join('\n');
+}
+
+async function copyMoves() {
+  const btn = document.getElementById('copy-moves');
+  const field = document.createElement('textarea');
+  field.value = movesText();
+  field.className = 'copy-field';
+  document.body.appendChild(field);
+  const ok = await copyText(field);
+  field.remove();
+  btn.focus({ preventScroll: true });
+  flashNotice(ok ? 'Moves copied' : 'Your browser didn’t allow copying');
 }
 
 // Opens a game from a "#g=..." link. Returns true if the game on screen changed.
@@ -722,6 +749,7 @@ function updateMoveLog() {
   document.getElementById('nav-prev').disabled  = shown === 0;
   document.getElementById('nav-next').disabled  = shown >= total;
   document.getElementById('nav-live').disabled  = reviewPly === null;
+  document.getElementById('copy-moves').disabled = total === 0;
 }
 
 // Show the position after `ply` moves; the latest move (or null) returns to the live game
@@ -749,7 +777,7 @@ function resetGame() {
   game.reset();
   if (sharedSide) {   // done with the friend's game: back to this player's own settings
     setSharedSide(null);
-    opponentMode = store.get('pharaoh-opponent') || 'human';
+    opponentMode = preferredOpponent;
     flipped = humanSide === 'black';
   }
   ankhHint = null;
@@ -792,7 +820,11 @@ boardEl.addEventListener('keydown', handleBoardKey);
 for (const color of [E.COLORS.WHITE, E.COLORS.BLACK]) {
   document.getElementById(`${color}-ankh`).addEventListener('click', () => toggleAnkh(color));
 }
-document.getElementById('new-game-btn').addEventListener('click', resetGame);
+document.getElementById('new-game-btn').addEventListener('click', () => {
+  const underWay = game.history.length > 0 && !game.isOver();
+  if (!underWay || window.confirm('Start a new game? The game in progress will be lost.')) resetGame();
+});
+document.getElementById('copy-moves').addEventListener('click', copyMoves);
 document.getElementById('over-new-btn').addEventListener('click', resetGame);
 document.getElementById('undo-btn').addEventListener('click', undoMove);
 document.getElementById('over-undo-btn').addEventListener('click', undoMove);
@@ -813,7 +845,8 @@ document.getElementById('opponent-select').addEventListener('change', e => {
   stopThinking();
   opponentMode = e.target.value;
   setSharedSide(null);
-  store.set('pharaoh-opponent', opponentMode);
+  preferredOpponent = opponentMode;
+  store.set('pharaoh-opponent', preferredOpponent);
   if (game.ankhMode && isComputerTurn()) game.cancelAnkh();
   render();
 });

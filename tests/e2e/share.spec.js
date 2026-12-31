@@ -34,6 +34,7 @@ test('share link round trip between two players', async ({ page, browser }) => {
 
   // Opening an unrelated game asks before replacing the one in progress
   await page.click('#new-game-btn');
+  prompts = 0;   // New Game asked too
   await play(page, 'a2-a3');
   await page.evaluate(h => { location.hash = h; }, new URL(link).hash);
   await expect.poll(() => plies(page)).toBe(3);
@@ -76,6 +77,7 @@ test('the friend is told their side and what to do after moving, and keeps their
   await expect(page.locator('#share-turn')).toContainText('opens with White to move');
   await page.keyboard.press('Escape');
 
+  page.on('dialog', d => d.accept());   // "Start a new game?"
   await page.click('#new-game-btn');
   await expect(page.locator('#opponent-select')).toHaveValue('easy');
 });
