@@ -266,6 +266,9 @@ $('tutorial-next').addEventListener('click', () => {
   else close();
 });
 $('tutorial-close').addEventListener('click', close);
-dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+// On the document, before the page's own keys: Escape works even after a click has left nothing focused
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && topDialog() === dialog) { e.stopPropagation(); close(); }
+}, true);
 for (const id of ['learn-btn', 'rules-learn-btn']) $(id)?.addEventListener('click', open);
 })();

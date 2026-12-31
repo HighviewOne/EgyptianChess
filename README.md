@@ -72,7 +72,7 @@ The four central squares — **d4, d5, e4, e5** — form the sacred Pyramid Zone
 - **Move review** — click any move in the Sacred Scroll (or use ⏮ ◀ ▶ ⏭, ← → Home End) to see the board as it was; Esc returns to the game
 - **Autosave** — the game in progress survives a refresh or closed tab (saved in your browser as its move list and replayed on load)
 - **Take back, flip, mute** — unlimited undo (Ctrl+Z), board flip for Black's view, sound toggle that remembers your choice
-- **Keyboard & screen reader friendly** — arrow keys move around the board, Enter selects; squares, captures, and status are announced
+- **Keyboard & screen reader friendly** — arrow keys move around the board, Enter selects; squares, captures, status, and the computer's moves are announced; dialogs keep the focus until closed
 - **Responsive** — collapses to single column below 1060 px; smaller squares below 600 px
 - **Zero dependencies** — vanilla HTML/CSS/JS, no build step; opening `index.html` from disk plays the full game (offline install and the computer's background thread need it served over http — see below)
 
@@ -121,6 +121,7 @@ Both suites run on GitHub for every push and pull request.
 ```
 EgyptianChess/
 ├── index.html          # Shell, layout, dialogs
+├── og-image.jpg        # Link-preview card (1200×630)
 ├── manifest.webmanifest # Install metadata (name, icons, colours)
 ├── sw.js               # Service worker: offline support (network first, cache fallback)
 ├── icons/              # App icons (SVG source + PNG sizes, maskable)
@@ -155,7 +156,7 @@ Requires a modern browser with ES2020 JavaScript, the Web Animations API, and We
 
 | Chrome / Edge | Firefox | Safari |
 |---------------|---------|--------|
-| ✓ tested on every change | ✓ tested on every change | not tested yet — should work in a current version |
+| ✓ tested on every change | ✓ tested on every change | ✓ Safari's engine (WebKit) tested on every change, not a physical iPhone or Mac |
 
 ---
 

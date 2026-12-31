@@ -2,6 +2,7 @@ name: Tests
 
 on:
   push:
+    branches: [main]   # pull requests cover the other branches
   pull_request:
 
 jobs:
