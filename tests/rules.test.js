@@ -167,6 +167,20 @@ test('insufficient material draws only when no Ankh can bring pieces back', () =
   withAnkh._updateStatus();
   assert.strictEqual(withAnkh.status, 'playing');
 
+  // An Ankh that could only bring back a Priest doesn't keep a dead position going...
+  const lone = [['e1', 'pharaoh', 'white'], ['e8', 'pharaoh', 'black']];
+  const priestWaiting = emptyGame(lone);
+  priestWaiting.capturedBy.black.push({ type: 'priest', color: 'white' });
+  priestWaiting._updateStatus();
+  assert.strictEqual(priestWaiting.status, 'draw');
+  // ...but a Soldier, or a second Priest, does
+  for (const [board, type] of [[lone, 'soldier'], [pieces, 'priest']]) {
+    const alive = emptyGame(board);
+    alive.capturedBy.white.push({ type, color: 'black' });
+    alive._updateStatus();
+    assert.strictEqual(alive.status, 'playing', type);
+  }
+
   const sphinx = emptyGame([['e1', 'pharaoh', 'white'], ['e8', 'pharaoh', 'black'], ['b1', 'sphinx', 'white']]);
   sphinx._updateStatus();
   assert.strictEqual(sphinx.status, 'playing');

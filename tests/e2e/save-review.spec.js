@@ -16,6 +16,7 @@ test('autosave: the game survives a reload, take back still works', async ({ pag
 
 test('autosave: New Game clears it; a corrupted save is ignored', async ({ page }) => {
   await play(page, 'e2-e4');
+  page.on('dialog', d => d.accept());   // "Start a new game?"
   await page.click('#new-game-btn');
   await page.reload();
   expect(await plies(page)).toBe(0);

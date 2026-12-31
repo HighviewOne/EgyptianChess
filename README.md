@@ -52,7 +52,7 @@ The four central squares — **d4, d5, e4, e5** — form the sacred Pyramid Zone
 - **En passant** retained as-is
 - **Promotion** choices: Vizier, Chariot, Priest, or Sphinx
 - **Mate and stalemate** count an unused Ankh: if a resurrection could block or escape, the game goes on
-- **Draws** by threefold repetition, the fifty-move rule (a resurrection resets it, like a capture or Soldier move), or insufficient material (lone Pharaohs or a single Priest, with no Ankh left)
+- **Draws** by threefold repetition, the fifty-move rule (a resurrection resets it, like a capture or Soldier move), or insufficient material (lone Pharaohs or a single Priest, counting a piece an Ankh could still bring back)
 - **Promoted pieces** that are captured are lost — and resurrected — as Soldiers
 
 ---
@@ -66,10 +66,10 @@ The four central squares — **d4, d5, e4, e5** — form the sacred Pyramid Zone
 - **Particle effects** — 12-particle sand-dust burst as a capturing piece lands; cinematic 10-ray ankh burst on resurrection
 - **WebAudio sounds** — procedural oscillator tones for select, move, capture, check, ankh, and victory; no audio files
 - **Move log** — long algebraic notation with unique Egyptian symbols (Ph Pharaoh, V Vizier, C Chariot, Pr Priest, S Sphinx; Soldiers unmarked), plus `+` check, `#` mate, `=V` promotion, `☥` resurrection
-- **Computer opponent** — Easy, Medium, Hard, or Expert; play either side. Expert remembers positions it has already analysed and tries the moves that refuted others first, so it looks a move deeper, and thinks up to 4 seconds. It also plays on in level positions instead of settling for a repetition draw. Every level understands the Ankh: it brings back a lost Sphinx or better at once, usually saves it rather than spend a turn on a Soldier or Priest, and resurrects to escape mate. It steers away from repetition draws when ahead. On the live site the search runs in a background thread so the page never stalls
+- **Computer opponent** — Easy (the default on a first visit), Medium, Hard, or Expert; play either side, or choose Two players. Expert remembers positions it has already analysed and tries the moves that refuted others first, so it looks a move deeper, and thinks up to 4 seconds. It also plays on in level positions instead of settling for a repetition draw. Every level understands the Ankh: it brings back a lost Sphinx or better at once, usually saves it rather than spend a turn on a Soldier or Priest, and resurrects to escape mate. It steers away from repetition draws when ahead. On the live site the search runs in a background thread so the page never stalls
 - **Installable & offline** — install it from the live site (⬇ Install App in Chrome/Edge/Android, or Share → Add to Home Screen on iPhone) and it plays with no connection, computer opponent included
 - **Play a friend by link** — 🔗 Share Game copies a link to the current position; your friend opens it, moves, and shares a link back. No server, no account; every move in a link is checked for legality, and a link that was cut off is refused
-- **Move review** — click any move in the Sacred Scroll (or use ⏮ ◀ ▶ ⏭, ← → Home End) to see the board as it was; Esc returns to the game
+- **Move review** — click any move in the Sacred Scroll (or use ⏮ ◀ ▶ ⏭, ← → Home End) to see the board as it was; Esc returns to the game; Copy Moves copies the list as text
 - **Autosave** — the game in progress survives a refresh or closed tab (saved in your browser as its move list and replayed on load)
 - **Status line** — names the piece you pick and how it moves, and says what the computer just played
 - **Take back, flip, mute** — unlimited undo (Ctrl+Z), board flip for Black's view, sound toggle that remembers your choice

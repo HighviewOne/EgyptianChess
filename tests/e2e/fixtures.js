@@ -15,6 +15,10 @@ const test = base.test.extend({
         || (page.url().startsWith('file:') && /Origin null is not allowed/.test(where));
       if (m.type() === 'error' && !harmless) errors.push(where);
     });
+    // First visits start against the computer; most tests move both sides, so they start as two players
+    await page.addInitScript(() => {
+      try { if (!localStorage.getItem('pharaoh-opponent')) localStorage.setItem('pharaoh-opponent', 'human'); } catch (_) {}
+    });
     await use(page);
     if (errors.length) console.log('CONSOLE ERRORS:', errors);
     base.expect(errors, 'browser console errors').toEqual([]);
