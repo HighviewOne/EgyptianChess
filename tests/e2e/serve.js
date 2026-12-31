@@ -11,7 +11,7 @@ const types = {
   '.webmanifest': 'application/manifest+json', '.json': 'application/json',
 };
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const file = path.join(root, urlPath === '/' ? 'index.html' : urlPath);
   if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
@@ -20,4 +20,8 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
     res.end(data);
   });
-}).listen(port, '127.0.0.1');
+});
+
+// Tests that need to break the connection start their own copy
+if (require.main === module) server.listen(port, '127.0.0.1');
+module.exports = { server };

@@ -41,19 +41,28 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-async function networkFirst(request) {
+// How long a request may hang (weak signal, captive Wi-Fi) before a saved copy is used instead
+const NETWORK_WAIT_MS = 5000;
+
+async function networkFirst(request, network) {
   const cache = await caches.open(CACHE);
-  try {
-    const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
-    return response;
-  } catch (err) {
-    const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) return cached;
+  const saved = await cache.match(request, { ignoreSearch: true })
     // Any page in the app (e.g. a share link) falls back to the game itself
-    if (request.mode === 'navigate') return cache.match('index.html');
-    throw err;
-  }
+    || (request.mode === 'navigate' ? await cache.match('index.html') : undefined);
+  if (!saved) return network;
+  const tooSlow = new Promise(resolve => setTimeout(resolve, NETWORK_WAIT_MS, saved));
+  return Promise.race([network, tooSlow]).catch(() => saved);
+}
+
+// Keeps a copy of each good response. It never holds up the page, and a failure (offline,
+// storage full) is harmless.
+async function keepCopy(request, network) {
+  try {
+    const response = await network;
+    if (!response.ok) return;
+    const copy = response.clone();
+    await (await caches.open(CACHE)).put(request, copy);
+  } catch (_) {}
 }
 
 // Fonts never change at a given URL: serve from cache, fetch once
@@ -70,6 +79,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin === self.location.origin) event.respondWith(networkFirst(request));
+  if (url.origin === self.location.origin) {
+    const network = fetch(request);
+    event.waitUntil(keepCopy(request, network));   // first, so it copies the body before the page reads it
+    event.respondWith(networkFirst(request, network));
+  }
   else if (FONT_HOSTS.includes(url.hostname)) event.respondWith(cacheFirst(request));
 });

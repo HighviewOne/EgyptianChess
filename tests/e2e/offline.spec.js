@@ -52,3 +52,29 @@ test('after one visit, the game works offline', async ({ page, context, browserN
     await context.setOffline(false);
   }
 });
+
+test('a connection that hangs falls back to the saved copy', async ({ browser, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright’s WebKit can’t reload through a service worker without a network');
+  // Its own server, which can stop answering without closing the connection
+  const { server } = require('./serve');
+  let hang = false;
+  const http = require('node:http');
+  const stalling = http.createServer((req, res) => { if (!hang) server.emit('request', req, res); });
+  await new Promise(r => stalling.listen(0, '127.0.0.1', r));
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    const url = `http://127.0.0.1:${stalling.address().port}/`;
+    await page.goto(url);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    hang = true;
+    await page.goto(url, { timeout: 40_000, waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#board .piece')).toHaveCount(32);
+  } finally {
+    await context.close();
+    stalling.closeAllConnections();
+    stalling.close();
+  }
+});

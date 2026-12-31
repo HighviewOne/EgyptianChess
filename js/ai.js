@@ -418,10 +418,20 @@ function thinkInBackground(game, level, done) {
     ankhUsed: game.ankhUsed, capturedBy: game.capturedBy, positionCounts: game.positionCounts
   };
   worker.onmessage = (e) => { if (e.data.id === id) done(e.data.turn); };
-  worker.onerror = () => { worker = null; think(game, level, done); };
+  // If the worker fails, search on the page instead; cancelling must then stop that search
+  let cancelled = false, cancelFallback = null;
+  worker.onerror = () => {
+    if (cancelled || cancelFallback) return;
+    worker = null;
+    cancelFallback = think(game, level, done);
+  };
   worker.postMessage({ id, game: snapshot, level });
   // Cancelling stops the search outright; a fresh worker starts on the next request
-  return () => { if (worker) { worker.terminate(); worker = null; } };
+  return () => {
+    cancelled = true;
+    if (cancelFallback) cancelFallback();
+    else if (worker) { worker.terminate(); worker = null; }
+  };
 }
 
 window.PharaohAI = { LEVELS, think, thinkInBackground, bestTurn, analyse, hashState, evaluate, generate, apply, fromGame };

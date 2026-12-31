@@ -114,6 +114,7 @@ function squareEl(idx) {
 }
 
 function spawnDust(squareEl, color) {
+  if (prefersReducedMotion()) return;
   const fxLayer = document.getElementById('fx-layer');
   const frameRect = fxLayer.parentElement.getBoundingClientRect();
   const sqRect = squareEl.getBoundingClientRect();
@@ -284,9 +285,10 @@ function loadSharedGame() {
 // Board index shown at display position d (0 = top-left)
 const displayToIdx = (d) => flipped ? 63 - d : d;
 
-function squareLabel(v, i, piece, isLegal) {
+function squareLabel(v, i, piece, isLegal, inCheck) {
   let label = E.squareName(i) + (E.PYRAMID_SQUARES.has(i) ? ' (Pyramid)' : '');
   if (piece) label += `, ${cap(piece.color)} ${E.PIECE_NAMES[piece.type]}`;
+  if (inCheck) label += ', in check';
   if (i === v.selectedIdx) label += ', selected';
   if (isLegal) label += piece ? ', capture' : ', legal move';
   return label;
@@ -316,7 +318,7 @@ function renderBoard() {
     sq.tabIndex = i === focusIdx ? 0 : -1;
 
     const piece = v.board[i];
-    sq.setAttribute('aria-label', squareLabel(v, i, piece, legalSet.has(i)));
+    sq.setAttribute('aria-label', squareLabel(v, i, piece, legalSet.has(i), i === kingCheck));
     if (E.PYRAMID_SQUARES.has(i)) { sq.classList.add('pyramid'); if (piece) sq.classList.add('occupied'); }
     if (i === v.selectedIdx) sq.classList.add('selected');
     if (i === kingCheck)        sq.classList.add('in-check');
@@ -359,7 +361,7 @@ function updateControls() {
     document.getElementById(`${color}-panel`).classList.toggle('computer', computerColor() === color);
   }
   const muteBtn = document.getElementById('mute-btn');
-  muteBtn.textContent = muted ? '🔇 Sound Off' : '🔊 Sound On';
+  muteBtn.innerHTML = muted ? '<span aria-hidden="true">🔇</span> Sound Off' : '<span aria-hidden="true">🔊</span> Sound On';
   muteBtn.setAttribute('aria-pressed', String(muted));
 }
 
@@ -386,7 +388,7 @@ function handleClick(idx, promo = null) {
       ankhHint = ANKH_HINTS[result.reason];
       SFX.invalid();
       updateStatus();
-      squareEl(idx)?.animate(
+      if (!prefersReducedMotion()) squareEl(idx)?.animate(
         [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' },
          { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }],
         { duration: 220 }
