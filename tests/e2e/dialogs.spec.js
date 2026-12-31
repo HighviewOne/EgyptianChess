@@ -53,28 +53,19 @@ test('closing a dialog gives the focus back', async ({ page }) => {
   await expect(square(page, 'g8')).toBeFocused();
 });
 
-test('the computer’s move is announced to screen readers', async ({ page }) => {
+test('the status line, which screen readers announce, says what the computer played', async ({ page }) => {
   await page.goto('/');
   await page.selectOption('#opponent-select', 'easy');
-  const said = page.locator('#announcer');
-  await expect(said).toHaveText('');
   await play(page, 'e2-e4');
-  await expect(said).toHaveText(/^Computer plays (Soldier|Sphinx) [a-h][78] to [a-h][56]$/);
-  await page.click('#undo-btn');
-  await expect(said).toHaveText('');
-});
-
-test('captures, promotions and resurrections are announced in full', async ({ page }) => {
-  await page.goto('/');
+  await expect(page.locator('#status-text')).toHaveText(/^Computer: (Soldier|Sphinx) [a-h][78] to [a-h][56] — White to move$/);
   const say = (h) => page.evaluate(h => {
-    opponentMode = 'easy';
     game.history.push({ color: 'black', notation: '', ...h });
-    announceComputerTurn();
+    const text = lastComputerMove();
     game.history.pop();
-    return document.getElementById('announcer').textContent;
+    return text;
   }, h);
   expect(await say({ from: 51, to: 58, piece: 'soldier', captured: 'priest', promo: 'vizier' }))
-    .toBe('Computer plays Soldier d2 to c1, captures Priest, promotes to Vizier');
+    .toBe('Computer: Soldier d2 to c1, takes Priest, becomes Vizier');
   expect(await say({ from: -1, to: 0, piece: 'chariot', captured: null }))
     .toBe('Computer resurrects a Chariot on a8');
 });

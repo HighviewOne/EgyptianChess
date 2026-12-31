@@ -68,9 +68,10 @@ The four central squares — **d4, d5, e4, e5** — form the sacred Pyramid Zone
 - **Move log** — long algebraic notation with unique Egyptian symbols (Ph Pharaoh, V Vizier, C Chariot, Pr Priest, S Sphinx; Soldiers unmarked), plus `+` check, `#` mate, `=V` promotion, `☥` resurrection
 - **Computer opponent** — Easy, Medium, Hard, or Expert; play either side. Expert remembers positions it has already analysed and tries the moves that refuted others first, so it looks a move deeper, and thinks up to 4 seconds. It also plays on in level positions instead of settling for a repetition draw. Every level understands the Ankh: it brings back a lost Sphinx or better at once, usually saves it rather than spend a turn on a Soldier or Priest, and resurrects to escape mate. It steers away from repetition draws when ahead. On the live site the search runs in a background thread so the page never stalls
 - **Installable & offline** — install it from the live site (⬇ Install App in Chrome/Edge/Android, or Share → Add to Home Screen on iPhone) and it plays with no connection, computer opponent included
-- **Play a friend by link** — 🔗 Share Game copies a link to the current position; your friend opens it, moves, and shares a link back. No server, no account; every move in a link is checked for legality
+- **Play a friend by link** — 🔗 Share Game copies a link to the current position; your friend opens it, moves, and shares a link back. No server, no account; every move in a link is checked for legality, and a link that was cut off is refused
 - **Move review** — click any move in the Sacred Scroll (or use ⏮ ◀ ▶ ⏭, ← → Home End) to see the board as it was; Esc returns to the game
 - **Autosave** — the game in progress survives a refresh or closed tab (saved in your browser as its move list and replayed on load)
+- **Status line** — names the piece you pick and how it moves, and says what the computer just played
 - **Take back, flip, mute** — unlimited undo (Ctrl+Z), board flip for Black's view, sound toggle that remembers your choice
 - **Keyboard & screen reader friendly** — arrow keys move around the board, Enter selects; squares, captures, status, and the computer's moves are announced; dialogs keep the focus until closed
 - **Responsive** — collapses to single column below 1060 px; smaller squares below 600 px
